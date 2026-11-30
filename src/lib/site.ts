@@ -7,6 +7,7 @@ export const DEFAULT_DESCRIPTION =
 export const NAV_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'Trips', href: '/trips' },
+  { label: 'Blog', href: '/blog' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Book', href: '/book' },
 ] as const;

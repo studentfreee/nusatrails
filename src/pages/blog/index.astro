@@ -1,0 +1,248 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { whatsappLink } from '../../lib/site';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const featuredPost = posts.find((p) => p.data.featured) || posts[0];
+const otherPosts = posts.filter((p) => p.id !== featuredPost?.id);
+
+const categories = [
+  'All Stories',
+  'Volcano Guides',
+  'Packing & Gear',
+  'Overland Routes',
+  'Local Culture',
+] as const;
+
+const description =
+  'Field notes, packing checklists, volcano guides, and overland travel tips for East Java and Yogyakarta by NusaTrails local guides.';
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+---
+
+<Base description={description} ogTitle="Trail Journal · NusaTrails Blog">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden min-h-[380px] md:h-[400px] flex items-end pb-10 pt-28 bg-[#0b0a0a]">
+    <div class="absolute inset-0 z-0">
+      <Photo
+        assetKey="home_hero_bg"
+        alt="Misty sunrise over Mount Bromo and the Tengger Caldera"
+        loading="eager"
+        class="w-full h-full object-cover object-center"
+      />
+      <div
+        class="absolute inset-0 pointer-events-none"
+        style="background: linear-gradient(90deg, rgba(11,10,10,.72) 0%, rgba(11,10,10,.38) 55%, rgba(11,10,10,.2) 100%), linear-gradient(180deg, rgba(11,10,10,.35) 0%, rgba(11,10,10,0.1) 40%, rgba(11,10,10,.75) 82%, #0b0a0a 100%);"
+      ></div>
+    </div>
+
+    <div class="container-nt relative z-10 w-full">
+      <span class="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-[var(--nt-lime)] mb-2">
+        NusaTrails · Field Notes
+      </span>
+      <h1 class="font-display font-semibold text-5xl sm:text-7xl md:text-[96px] uppercase tracking-[0.03em] leading-none text-[rgba(255,246,232,.95)] m-0">
+        TRAIL JOURNAL
+      </h1>
+      <p class="max-w-[580px] mt-3 text-base md:text-lg text-[#e9e4dc] leading-[1.6]">
+        Field notes, packing guides, and overland tips for East Java & Yogyakarta.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Blog Content -->
+  <section class="container-nt py-10 md:py-14">
+    <!-- Category Filter Pills -->
+    <div class="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none items-center mb-8" id="blog-filters">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          data-category={cat}
+          class={`blog-filter-btn shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-medium border transition cursor-pointer ${
+            idx === 0
+              ? 'bg-[var(--nt-lime)] text-[#14170a] border-[var(--nt-lime)] font-semibold'
+              : 'bg-white/[0.04] text-[#d9d3c8] border-white/20 hover:border-[var(--nt-lime)] hover:text-white'
+          }`}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <!-- Featured Article Card -->
+    {featuredPost && (
+      <article
+        class="blog-card group rounded-2xl border border-white/15 bg-white/[0.04] hover:border-[var(--nt-lime)]/60 transition-all overflow-hidden mb-10 shadow-xl"
+        data-category={featuredPost.data.category}
+      >
+        <a href={`/blog/${featuredPost.id}`} class="grid md:grid-cols-12 gap-0 items-stretch text-decoration-none">
+          <div class="md:col-span-6 relative min-h-[240px] sm:min-h-[300px] overflow-hidden bg-black/40">
+            <Photo
+              assetKey={featuredPost.data.coverAssetKey}
+              alt={featuredPost.data.coverAlt}
+              loading="eager"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <div class="md:col-span-6 p-6 sm:p-8 md:p-10 flex flex-col justify-center">
+            <div class="flex flex-wrap items-center gap-2.5 mb-3">
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-[var(--nt-lime)] text-[#14170a]">
+                Featured · {featuredPost.data.readTime}
+              </span>
+              <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-white/10 text-[#d9d3c8] border border-white/10">
+                {featuredPost.data.category}
+              </span>
+            </div>
+
+            <h2 class="font-display text-2xl sm:text-3xl md:text-4xl font-medium text-white group-hover:text-[var(--nt-lime)] transition-colors leading-tight mb-3">
+              {featuredPost.data.title}
+            </h2>
+
+            <p class="text-sm md:text-base text-[var(--nt-body)] leading-relaxed mb-6 line-clamp-3">
+              {featuredPost.data.description}
+            </p>
+
+            <div class="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-[var(--nt-muted)]">
+              <span>
+                {featuredPost.data.author} · {formatDate(featuredPost.data.pubDate)}
+              </span>
+              <span class="text-sm font-semibold text-[var(--nt-lime)] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                Read Article →
+              </span>
+            </div>
+          </div>
+        </a>
+      </article>
+    )}
+
+    <!-- Other Articles Grid (when more articles are added) -->
+    {otherPosts.length > 0 && (
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        {otherPosts.map((post) => (
+          <article
+            class="blog-card group rounded-2xl border border-white/15 bg-white/[0.04] hover:border-[var(--nt-lime)]/60 transition-all overflow-hidden flex flex-col"
+            data-category={post.data.category}
+          >
+            <a href={`/blog/${post.id}`} class="flex flex-col h-full">
+              <div class="aspect-[16/10] overflow-hidden bg-black/40">
+                <Photo
+                  assetKey={post.data.coverAssetKey}
+                  alt={post.data.coverAlt}
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-5 flex-1 flex flex-col">
+                <div class="flex items-center gap-2 text-[11px] text-[var(--nt-muted)] mb-2.5">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white font-medium">
+                    {post.data.category}
+                  </span>
+                  <span>{post.data.readTime}</span>
+                </div>
+                <h3 class="font-display text-xl font-medium text-white group-hover:text-[var(--nt-lime)] transition-colors leading-snug mb-2">
+                  {post.data.title}
+                </h3>
+                <p class="text-xs text-[var(--nt-muted)] line-clamp-2 mb-4 flex-1">
+                  {post.data.description}
+                </p>
+                <div class="text-xs font-semibold text-[var(--nt-lime)] pt-3 border-t border-white/10 flex items-center justify-between">
+                  <span>{formatDate(post.data.pubDate)}</span>
+                  <span>Read →</span>
+                </div>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    )}
+
+    <!-- Empty filter message -->
+    <div id="blog-empty" class="hidden py-12 text-center rounded-2xl border border-white/10 bg-white/[0.02]">
+      <p class="text-sm text-[var(--nt-body)] mb-2">More field guides in this category are coming soon.</p>
+      <button
+        type="button"
+        id="blog-reset-filter"
+        class="text-xs font-semibold text-[var(--nt-lime)] hover:underline cursor-pointer"
+      >
+        Show all stories
+      </button>
+    </div>
+
+    <!-- Bottom Planning CTA -->
+    <div class="mt-12 rounded-2xl border border-white/15 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-6 sm:p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-[var(--nt-lime)]">
+          Ready to explore Java?
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl text-white mt-1">
+          Turn these guides into a private overland trip
+        </h2>
+        <p class="text-sm text-[var(--nt-muted)] mt-1.5 max-w-xl">
+          Own car, experienced local driver, and English-speaking guide—with flexible pick-up from Bali, Surabaya, Malang, or Yogyakarta.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href="/trips"
+          class="px-5 py-2.5 rounded-full border border-white/30 text-white text-sm font-medium hover:border-[var(--nt-lime)] transition"
+        >
+          Browse Trips
+        </a>
+        <a
+          href={whatsappLink("Hello NusaTrails, I read your Trail Journal and would like to plan a private trip.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-5 py-2.5 rounded-full bg-[var(--nt-lime)] text-[#14170a] text-sm font-semibold hover:brightness-105 transition"
+        >
+          Chat on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.blog-filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('.blog-card');
+  const emptyState = document.getElementById('blog-empty');
+  const resetBtn = document.getElementById('blog-reset-filter');
+
+  function applyFilter(category: string) {
+    buttons.forEach((btn) => {
+      const active = btn.dataset.category === category;
+      btn.className = `blog-filter-btn shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-medium border transition cursor-pointer ${
+        active
+          ? 'bg-[var(--nt-lime)] text-[#14170a] border-[var(--nt-lime)] font-semibold'
+          : 'bg-white/[0.04] text-[#d9d3c8] border-white/20 hover:border-[var(--nt-lime)] hover:text-white'
+      }`;
+    });
+
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      const match = category === 'All Stories' || card.dataset.category === category;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.category || 'All Stories');
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => applyFilter('All Stories'));
+</script>
