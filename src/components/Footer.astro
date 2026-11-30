@@ -28,6 +28,14 @@ const waHref = whatsappLink();
     </div>
     <div class="footer-row">
       <Logo iconSize={26} />
+      <div class="mobile-social">
+        <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="f-icon">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+        </a>
+        <a href={waHref} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="f-icon">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l1.5-4.5A8 8 0 1 1 8.5 18.5z"/></svg>
+        </a>
+      </div>
       <nav aria-label="Footer" class="footer-nav">
         {NAV_LINKS.map((l) => (
           <a href={l.href} class:list={['fl-link', { active: isActive(l.href) }]}>{l.label}</a>
@@ -49,6 +57,14 @@ const waHref = whatsappLink();
         </div>
         <div class="footer-row">
           <Logo iconSize={26} />
+          <div class="mobile-social">
+            <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="f-icon">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>
+            </a>
+            <a href={waHref} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="f-icon">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l1.5-4.5A8 8 0 1 1 8.5 18.5z"/></svg>
+            </a>
+          </div>
           <nav aria-label="Footer" class="footer-nav">
             {NAV_LINKS.map((l) => (
               <a href={l.href} class:list={['fl-link', { active: isActive(l.href) }]}>{l.label}</a>
@@ -122,6 +138,30 @@ const waHref = whatsappLink();
     .footer-nav {
       gap: 36px;
     }
+  }
+  /* Mobile: logo + icons in one aligned row, hide nav links (covered by bottom nav) */
+  @media (max-width: 767px) {
+    .footer-icons {
+      display: none;
+    }
+    .footer-row {
+      height: auto;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    .footer-nav {
+      display: none;
+    }
+    .footer-row :global(.logo-wrap) {
+      flex: 1;
+    }
+    .mobile-social {
+      display: flex;
+      gap: 8px;
+    }
+  }
+  @media (min-width: 768px) {
+    .mobile-social { display: none; }
   }
   .fl-link {
     text-decoration: none;
