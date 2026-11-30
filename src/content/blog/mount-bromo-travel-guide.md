@@ -156,3 +156,4 @@ Bring warm clothing, comfortable walking shoes, gloves, and a beanie. The temper
 
 ### Is Mount Bromo open every day?
 Access depends on national park regulations, weather, volcanic activity, and special closures. Check the latest official announcements before your visit.
+

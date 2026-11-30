@@ -223,6 +223,13 @@ export default function BookingForm({ trips, initialTripSlug = '', whatsappNumbe
 
       if (res.ok && data.ok && data.reference) {
         setSuccessRef(data.reference);
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        if (typeof w.gtag === 'function') {
+          w.gtag('event', 'generate_lead', {
+            trip_name: payload.trip_name,
+            participants: payload.participants,
+          });
+        }
       } else {
         setErrorMsg(data.error || 'Failed to generate booking reference. Please chat directly with our team on WhatsApp.');
       }

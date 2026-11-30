@@ -9,7 +9,7 @@ import '../styles/tokens.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
-import { SITE_TITLE, DEFAULT_DESCRIPTION } from '../lib/site';
+import { SITE_TITLE, DEFAULT_DESCRIPTION, GA_MEASUREMENT_ID } from '../lib/site';
 
 interface Props {
   /** Unique meta description per page. */
@@ -43,6 +43,28 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
     <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b0a0a" />
+
+    {GA_MEASUREMENT_ID && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+        <script is:inline define:vars={{ gaId: GA_MEASUREMENT_ID }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', gaId);
+
+          document.addEventListener('click', (e) => {
+            const target = e.target instanceof Element ? e.target.closest('a[href*="wa.me"]') : null;
+            if (target instanceof HTMLAnchorElement) {
+              gtag('event', 'whatsapp_click', {
+                link_url: target.href,
+                page_path: window.location.pathname,
+              });
+            }
+          });
+        </script>
+      </>
+    )}
   </head>
   <body>
     <Nav />
