@@ -43,10 +43,21 @@ const articleSchema = {
     url: SITE_URL,
   },
 };
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://nusatrails.id/' },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://nusatrails.id/blog/' },
+    { '@type': 'ListItem', position: 3, name: post.data.title, item: `https://nusatrails.id/blog/${post.id}/` },
+  ],
+};
 ---
 
 <Base description={post.data.description} ogTitle={`${post.data.title} · NusaTrails`}>
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 
   <!-- Article Header -->
   <header class="pt-28 md:pt-36 pb-8 bg-[#0b0a0a]">

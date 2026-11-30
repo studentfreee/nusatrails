@@ -41,10 +41,22 @@ const jsonLd = {
     })),
   },
 };
+
+// JSON-LD BreadcrumbList schema
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://nusatrails.id/' },
+    { '@type': 'ListItem', position: 2, name: 'Trips', item: 'https://nusatrails.id/trips/' },
+    { '@type': 'ListItem', position: 3, name: trip.name, item: `https://nusatrails.id/trips/${trip.slug}/` },
+  ],
+};
 ---
 
-<Base description={trip.summary} ogTitle={trip.name}>
+<Base description={trip.summary} ogTitle={`${trip.name} | NusaTrails`}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 
   <!-- Trip Hero -->
   <section class="trip-hero">
