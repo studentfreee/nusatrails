@@ -30,19 +30,20 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
 <!-- App-Style Bottom Navigation for Mobile (Native App Experience) -->
 <nav class="mobile-app-nav" aria-label="Mobile Navigation">
-  <a href="/" class:list={['app-tab', { active: path === '/' }]}>
-    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-      <polyline points="9 22 9 12 15 12 15 22"/>
-    </svg>
-    <span class="tab-label">Home</span>
-  </a>
-
   <a href="/trips" class:list={['app-tab', { active: path.startsWith('/trips') }]}>
     <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <polygon points="3 11 22 2 13 21 11 13 3 11"/>
     </svg>
     <span class="tab-label">Trips</span>
+  </a>
+
+  <a href="/about" class:list={['app-tab', { active: path.startsWith('/about') }]}>
+    <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="16" x2="12" y2="12"/>
+      <line x1="12" y1="8" x2="12.01" y2="8"/>
+    </svg>
+    <span class="tab-label">About</span>
   </a>
 
   <a href="/blog" class:list={['app-tab', { active: path.startsWith('/blog') }]}>
