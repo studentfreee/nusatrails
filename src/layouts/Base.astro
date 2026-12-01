@@ -12,14 +12,26 @@ import WhatsAppButton from '../components/WhatsAppButton.astro';
 import { SITE_TITLE, DEFAULT_DESCRIPTION, GA_MEASUREMENT_ID } from '../lib/site';
 
 interface Props {
+  /** Page <title> tag. Falls back to ogTitle if omitted. */
+  title?: string;
   /** Unique meta description per page. */
   description?: string;
-  /** Descriptive social title (e.g. the trip name). The browser tab title is always SITE_TITLE. */
+  /** Descriptive social title (e.g. the trip name). */
   ogTitle?: string;
   ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   hideFooter?: boolean;
 }
-const { description = DEFAULT_DESCRIPTION, ogTitle = SITE_TITLE, ogImage = '/icon-512.png', hideFooter = false } = Astro.props;
+const {
+  description = DEFAULT_DESCRIPTION,
+  ogTitle = SITE_TITLE,
+  title = ogTitle,
+  ogImage = '/og-image.jpg',
+  ogImageWidth = ogImage === '/og-image.jpg' ? 1200 : undefined,
+  ogImageHeight = ogImage === '/og-image.jpg' ? 630 : undefined,
+  hideFooter = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
 ---
@@ -28,7 +40,7 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{ogTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
@@ -41,6 +53,8 @@ const ogImageUrl = new URL(ogImage, Astro.site).toString();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
+    {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+    {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b0a0a" />
 

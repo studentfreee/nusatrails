@@ -44,6 +44,9 @@ export const TripSchema = z.object({
   id: z.string(),
   slug: z.string(),
   name: z.string(),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
+  intro: z.string().optional(),
   region: z.string(),
   duration: z.object({
     days: z.number().int().nonnegative(),

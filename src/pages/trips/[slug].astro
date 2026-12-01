@@ -18,12 +18,19 @@ interface Props {
 
 const { trip } = Astro.props;
 
+const pageTitle = trip.seoTitle ?? `${trip.name} | NusaTrails`;
+const pageDescription = trip.seoDescription ?? trip.summary;
+const pageIntro = trip.intro ?? trip.summary;
+
+// Find sibling route variants sharing the same experience name (e.g. from Bali / Surabaya)
+const siblingVariants = trips.filter((t) => t.name === trip.name && t.slug !== trip.slug);
+
 // JSON-LD TouristTrip / Product schema
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'TouristTrip',
-  name: trip.name,
-  description: trip.summary,
+  name: pageTitle.replace(/\s*\|\s*NusaTrails$/, ''),
+  description: pageDescription,
   touristType: ['Private Group'],
   offers: {
     '@type': 'Offer',
@@ -49,19 +56,19 @@ const breadcrumbLd = {
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://nusatrails.id/' },
     { '@type': 'ListItem', position: 2, name: 'Trips', item: 'https://nusatrails.id/trips/' },
-    { '@type': 'ListItem', position: 3, name: trip.name, item: `https://nusatrails.id/trips/${trip.slug}/` },
+    { '@type': 'ListItem', position: 3, name: pageTitle.replace(/\s*\|\s*NusaTrails$/, ''), item: `https://nusatrails.id/trips/${trip.slug}/` },
   ],
 };
 ---
 
-<Base description={trip.summary} ogTitle={`${trip.name} | NusaTrails`}>
+<Base title={pageTitle} description={pageDescription} ogTitle={pageTitle}>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 
   <!-- Trip Hero -->
   <section class="trip-hero">
     <div class="hero-bg">
-      <Photo assetKey={trip.photos.hero} alt={trip.name} class="hero-img" loading="eager" />
+      <Photo assetKey={trip.photos.hero} alt={pageTitle.replace(/\s*\|\s*NusaTrails$/, '')} class="hero-img" loading="eager" />
       <div class="hero-overlay"></div>
     </div>
 
@@ -75,7 +82,18 @@ const breadcrumbLd = {
       </nav>
 
       <h1 class="trip-title">{trip.name}</h1>
-      <p class="trip-summary">{trip.summary}</p>
+      <p class="trip-summary">{pageIntro}</p>
+      {siblingVariants.length > 0 && (
+        <p class="variant-links">
+          Also available:
+          {siblingVariants.map((v, i) => (
+            <>
+              {i > 0 && <span class="sep"> · </span>}
+              <a href={`/trips/${v.slug}/`}>{v.duration.label} ({v.route_label})</a>
+            </>
+          ))}
+        </p>
+      )}
 
       <!-- 4 Fact Cards -->
       <div class="fact-grid">
@@ -104,7 +122,7 @@ const breadcrumbLd = {
   <!-- Main Content: Itinerary (Left) & Pricing/Stays (Right) -->
   <section class="container-nt main-layout">
     <div class="left-col">
-      <h2 class="section-title">Itinerary</h2>
+      <h2 class="section-title">Itinerary · {trip.route_label} ({trip.duration.label})</h2>
 
       <div class="itinerary-list">
         {trip.itinerary.map((day) => (
@@ -284,7 +302,22 @@ const breadcrumbLd = {
     font-size: 16px;
     line-height: 1.6;
     color: var(--color-body);
-    margin: 0 0 28px;
+    margin: 0 0 20px;
+  }
+  .variant-links {
+    max-width: 68ch;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-muted);
+    margin: -10px 0 24px;
+  }
+  .variant-links a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .variant-links a:hover {
+    color: #fff;
   }
 
   /* Fact Grid */

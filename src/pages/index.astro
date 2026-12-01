@@ -61,9 +61,9 @@ const orgSchema = {
 
     <!-- Layer 2: Big Title (In front of mountain on mobile, behind mountain ridge on desktop) -->
     <div class="absolute top-[clamp(115px,16.5vh,155px)] sm:top-[145px] md:top-[75px] inset-x-0 w-full z-[25] md:z-10 pointer-events-none select-none text-center px-4">
-      <h1 class="font-heading font-bold md:font-semibold text-[clamp(46px,12vw,78px)] sm:text-[115px] md:text-[150px] lg:text-[185px] uppercase tracking-[0.03em] leading-none text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] md:text-white/80 md:drop-shadow-none whitespace-nowrap inline-block">
+      <p aria-hidden="true" class="font-heading font-bold md:font-semibold text-[clamp(46px,12vw,78px)] sm:text-[115px] md:text-[150px] lg:text-[185px] uppercase tracking-[0.03em] leading-none text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.7)] md:text-white/80 md:drop-shadow-none whitespace-nowrap inline-block m-0">
         NusaTrails
-      </h1>
+      </p>
     </div>
 
     <!-- Layer 3: Foreground photo clipped along mountain ridge -->
@@ -87,9 +87,9 @@ const orgSchema = {
       <div class="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-3 sm:gap-4 lg:gap-8 xl:gap-10">
         <!-- Tag, Description & Action Buttons (Upfront on mobile, right on desktop) -->
         <div class="order-1 lg:order-2 w-full lg:w-auto max-w-full lg:max-w-[290px] md:max-w-[310px] xl:max-w-[340px] shrink-0 text-left flex flex-col gap-1.5 sm:gap-2.5 md:gap-3.5 lg:gap-4">
-          <div class="text-[11px] sm:text-[12px] md:text-[14px] tracking-[0.2em] sm:tracking-[0.22em] uppercase text-[var(--color-accent)] font-semibold">
-            PRIVATE TRIPS · INDONESIA
-          </div>
+          <h1 class="text-[11px] sm:text-[12px] md:text-[14px] tracking-[0.16em] sm:tracking-[0.18em] uppercase text-[var(--color-accent)] font-semibold leading-snug m-0">
+            Private Guided Tours in East Java &amp; Yogyakarta
+          </h1>
           <p class="text-[13px] sm:text-[15px] md:text-[17px] leading-[1.45] md:leading-[1.6] text-white/95 m-0 font-normal">
             Private trips for small groups, picked up from Bali, Surabaya or Yogyakarta. From IDR 606.000 per person.
           </p>
