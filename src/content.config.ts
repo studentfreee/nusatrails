@@ -6,6 +6,7 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
+    seoTitle: z.string().optional(),
     description: z.string(),
     pubDate: z.coerce.date(),
     category: z.enum([
@@ -19,6 +20,7 @@ const blog = defineCollection({
     coverAlt: z.string(),
     featured: z.boolean().default(false),
     author: z.string().default('NusaTrails Team'),
+    tags: z.array(z.string()).default([]),
     relatedTripSlugs: z.array(z.string()).default([]),
     inlinePhotoKey: z.string().optional(),
     inlinePhotoAlt: z.string().optional(),

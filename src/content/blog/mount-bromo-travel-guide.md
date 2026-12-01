@@ -112,7 +112,7 @@ A single sunrise tour is usually enough to explore the main attractions around M
 
 For travellers who want to explore more of East Java, Mount Bromo can be combined with other spectacular destinations. Popular combinations include:
 
-* **Mount Bromo and Mount Ijen**
+* **Mount Bromo and Mount Ijen** — pair Bromo's sunrise with Kawah Ijen's electric Flames (see our [Ijen Blue Fire Guide](/blog/ijen-blue-fire-guide/))
 * **Mount Bromo and Tumpak Sewu Waterfall**
 * **Bali, Mount Bromo and Mount Ijen**
 * **Mount Bromo, Mount Ijen and Tumpak Sewu**

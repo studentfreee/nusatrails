@@ -25,6 +25,9 @@ const pageIntro = trip.intro ?? trip.summary;
 // Find sibling route variants sharing the same experience name (e.g. from Bali / Surabaya)
 const siblingVariants = trips.filter((t) => t.name === trip.name && t.slug !== trip.slug);
 
+const hasBromo = trip.slug.includes('bromo') || trip.destinations.some((d) => /bromo/i.test(d));
+const hasIjen = trip.slug.includes('ijen') || trip.destinations.some((d) => /ijen/i.test(d));
+
 // JSON-LD TouristTrip / Product schema
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -122,6 +125,24 @@ const breadcrumbLd = {
   <!-- Main Content: Itinerary (Left) & Pricing/Stays (Right) -->
   <section class="container-nt main-layout">
     <div class="left-col">
+      {(hasBromo || hasIjen) && (
+        <div class="glass guide-callout">
+          <span class="guide-kicker">Travel Guides · Good to know</span>
+          <div class="guide-links">
+            {hasIjen && (
+              <p>
+                Preparing for the midnight crater hike? Read our <a href="/blog/ijen-blue-fire-guide/">Ijen Blue Fire Guide</a> for timing, gas masks &amp; packing tips.
+              </p>
+            )}
+            {hasBromo && (
+              <p>
+                First time visiting Bromo? Read our <a href="/blog/mount-bromo-travel-guide/">Mount Bromo Travel Guide</a> first for sunrise viewpoints &amp; 4WD tips.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       <h2 class="section-title">Itinerary · {trip.route_label} ({trip.duration.label})</h2>
 
       <div class="itinerary-list">
@@ -377,6 +398,41 @@ const breadcrumbLd = {
     font-size: 15px;
     line-height: 1.7;
     color: var(--color-body);
+  }
+  .guide-callout {
+    padding: 18px 22px;
+    border-color: rgba(185, 212, 74, 0.3);
+    background: rgba(185, 212, 74, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guide-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .guide-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .guide-links p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-body);
+  }
+  .guide-links a {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .guide-links a:hover {
+    color: #fff;
   }
 
   /* Itinerary */
