@@ -134,53 +134,38 @@ const breadcrumbLd = {
       </figure>
     )}
 
-    <!-- Share Bar -->
-    <div class="my-10 rounded-2xl border border-white/15 bg-white/[0.03] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <p class="text-sm font-semibold text-white m-0">Share this guide</p>
-        <p id="share-feedback" class="text-xs text-[var(--nt-muted)] mt-0.5 mb-0" aria-live="polite">
-          Send to your travel buddies on WhatsApp or Instagram
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <a
-          href={waShareUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-[#25D366]/15 text-[#6ee79a] border border-[#25D366]/35 hover:bg-[#25D366]/25 transition"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M4 20l1.5-4.5A8 8 0 1 1 8.5 18.5z" />
-          </svg>
-          WhatsApp
-        </a>
-        <button
-          type="button"
-          id="share-ig-btn"
-          data-url={canonicalUrl}
-          data-title={post.data.title}
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white/[0.06] text-white border border-white/20 hover:border-[var(--nt-lime)] hover:text-[var(--nt-lime)] transition cursor-pointer"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-            <circle cx="12" cy="12" r="4" />
-            <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
-          </svg>
-          Instagram
-        </button>
-        <button
-          type="button"
-          id="copy-link-btn"
-          data-url={canonicalUrl}
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium bg-white/[0.04] text-[var(--nt-body)] border border-white/15 hover:border-white/40 hover:text-white transition cursor-pointer"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
-          <span id="copy-link-label">Copy link</span>
-        </button>
-      </div>
+    <!-- Minimal Share Icons -->
+    <div class="mt-8 mb-10 flex items-center gap-5">
+      <a
+        href={waShareUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Share on WhatsApp"
+        title="Share on WhatsApp"
+        class="text-white/55 hover:text-[var(--nt-lime)] transition-colors inline-flex items-center"
+      >
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20l1.5-4.5A8 8 0 1 1 8.5 18.5z" />
+        </svg>
+      </a>
+      <button
+        type="button"
+        id="share-ig-btn"
+        data-url={canonicalUrl}
+        data-title={post.data.title}
+        aria-label="Share on Instagram"
+        title="Share on Instagram"
+        class="text-white/55 hover:text-[var(--nt-lime)] transition-colors inline-flex items-center bg-transparent border-0 p-0 cursor-pointer"
+      >
+        <svg id="ig-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+        <svg id="ig-check" class="hidden text-[var(--nt-lime)]" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </button>
     </div>
 
     <!-- Plan Your Adventure CTA Box -->
@@ -290,30 +275,9 @@ const breadcrumbLd = {
 </Base>
 
 <script>
-  const feedbackEl = document.getElementById('share-feedback');
-  const defaultFeedback = feedbackEl?.textContent || '';
   const igBtn = document.getElementById('share-ig-btn');
-  const copyBtn = document.getElementById('copy-link-btn');
-  const copyLabel = document.getElementById('copy-link-label');
-
-  async function copyUrl(url: string): Promise<boolean> {
-    try {
-      await navigator.clipboard.writeText(url);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function showFeedback(msg: string) {
-    if (!feedbackEl) return;
-    feedbackEl.textContent = msg;
-    feedbackEl.classList.add('text-[var(--nt-lime)]');
-    window.setTimeout(() => {
-      feedbackEl.textContent = defaultFeedback;
-      feedbackEl.classList.remove('text-[var(--nt-lime)]');
-    }, 3500);
-  }
+  const igIcon = document.getElementById('ig-icon');
+  const igCheck = document.getElementById('ig-check');
 
   igBtn?.addEventListener('click', async () => {
     const url = igBtn.getAttribute('data-url') || window.location.href;
@@ -328,24 +292,17 @@ const breadcrumbLd = {
       }
     }
 
-    const copied = await copyUrl(url);
-    showFeedback(
-      copied
-        ? 'Link copied! Paste it into your Instagram Story or DM.'
-        : 'Copy the URL from your address bar to share on Instagram.'
-    );
-  });
-
-  copyBtn?.addEventListener('click', async () => {
-    const url = copyBtn.getAttribute('data-url') || window.location.href;
-    const copied = await copyUrl(url);
-    if (copied && copyLabel) {
-      copyLabel.textContent = 'Copied!';
+    try {
+      await navigator.clipboard.writeText(url);
+      igIcon?.classList.add('hidden');
+      igCheck?.classList.remove('hidden');
       window.setTimeout(() => {
-        copyLabel.textContent = 'Copy link';
-      }, 2500);
+        igIcon?.classList.remove('hidden');
+        igCheck?.classList.add('hidden');
+      }, 2000);
+    } catch {
+      // Clipboard unavailable
     }
-    showFeedback(copied ? 'Link copied to clipboard!' : 'Unable to copy automatically.');
   });
 </script>
 
