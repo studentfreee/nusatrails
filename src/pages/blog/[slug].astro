@@ -99,7 +99,7 @@ const breadcrumbLd = {
       </p>
 
       <!-- Cover Image -->
-      <div class="rounded-2xl overflow-hidden border border-white/15 bg-black/40 aspect-[16/9] shadow-2xl">
+      <div id="article-cover-wrap" class="rounded-2xl overflow-hidden border border-white/15 bg-black/40 aspect-[16/9] shadow-2xl">
         <Photo
           assetKey={post.data.coverAssetKey}
           alt={post.data.coverAlt}
@@ -153,8 +153,11 @@ const breadcrumbLd = {
         id="share-ig-btn"
         data-url={canonicalUrl}
         data-title={post.data.title}
-        aria-label="Share on Instagram"
-        title="Share on Instagram"
+        data-category={post.data.category}
+        data-read-time={post.data.readTime}
+        data-slug={post.id}
+        aria-label="Share to Instagram Story"
+        title="Share to Instagram Story"
         class="text-white/55 hover:text-[var(--nt-lime)] transition-colors inline-flex items-center bg-transparent border-0 p-0 cursor-pointer"
       >
         <svg id="ig-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -279,30 +282,190 @@ const breadcrumbLd = {
   const igIcon = document.getElementById('ig-icon');
   const igCheck = document.getElementById('ig-check');
 
-  igBtn?.addEventListener('click', async () => {
-    const url = igBtn.getAttribute('data-url') || window.location.href;
-    const title = igBtn.getAttribute('data-title') || document.title;
+  function loadImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
 
-    if (navigator.share) {
+  function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let current = '';
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  async function buildStoryFile(title: string, category: string, readTime: string, slug: string): Promise<File> {
+    const W = 1080;
+    const H = 1920;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+
+    ctx.fillStyle = '#0b0a0a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw cover photo full-bleed (object-fit: cover)
+    const coverEl = document.querySelector('#article-cover-wrap img') as HTMLImageElement | null;
+    const coverSrc = coverEl?.currentSrc || coverEl?.src;
+    if (coverSrc) {
       try {
-        await navigator.share({ title, url });
-        return;
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError') return;
+        const coverImg = await loadImage(coverSrc);
+        const scale = Math.max(W / coverImg.naturalWidth, H / coverImg.naturalHeight);
+        const dw = coverImg.naturalWidth * scale;
+        const dh = coverImg.naturalHeight * scale;
+        ctx.drawImage(coverImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      } catch {
+        // Fallback solid dark background
       }
     }
 
+    // Editorial dark gradient overlay
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, 'rgba(11,10,10,0.60)');
+    grad.addColorStop(0.35, 'rgba(11,10,10,0.22)');
+    grad.addColorStop(0.65, 'rgba(11,10,10,0.72)');
+    grad.addColorStop(1, 'rgba(11,10,10,0.96)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top brand header: circular logo + wordmark
     try {
-      await navigator.clipboard.writeText(url);
-      igIcon?.classList.add('hidden');
-      igCheck?.classList.remove('hidden');
-      window.setTimeout(() => {
-        igIcon?.classList.remove('hidden');
-        igCheck?.classList.add('hidden');
-      }, 2000);
+      const logoImg = await loadImage('/icon-192.png');
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(124, 152, 46, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(logoImg, 78, 106, 92, 92);
+      ctx.restore();
     } catch {
-      // Clipboard unavailable
+      // Skip logo if failed
     }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 34px Oswald, Raleway, sans-serif';
+    ctx.fillText('NUSATRAILS', 194, 148);
+    ctx.fillStyle = '#b9d44a';
+    ctx.font = '600 20px Raleway, sans-serif';
+    ctx.fillText('TRAIL JOURNAL · EAST JAVA', 194, 180);
+
+    // Bottom content block
+    const padX = 78;
+    const maxTextW = W - padX * 2;
+
+    ctx.font = '700 68px Oswald, Raleway, sans-serif';
+    const titleLines = wrapLines(ctx, title, maxTextW).slice(0, 4);
+    const lineH = 82;
+    const titleStartY = H - 300 - (titleLines.length - 1) * lineH;
+
+    // Category pill above title
+    const catText = category.toUpperCase();
+    ctx.font = '700 22px Raleway, sans-serif';
+    const catW = ctx.measureText(catText).width + 44;
+    ctx.fillStyle = '#b9d44a';
+    ctx.beginPath();
+    ctx.roundRect(padX, titleStartY - 118, catW, 46, 23);
+    ctx.fill();
+    ctx.fillStyle = '#14170a';
+    ctx.fillText(catText, padX + 22, titleStartY - 87);
+
+    // Title
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 68px Oswald, Raleway, sans-serif';
+    titleLines.forEach((line, idx) => {
+      ctx.fillText(line, padX, titleStartY + idx * lineH);
+    });
+
+    // Meta + domain footer
+    const metaY = titleStartY + (titleLines.length - 1) * lineH + 74;
+    ctx.fillStyle = '#d9d3c8';
+    ctx.font = '500 28px Raleway, sans-serif';
+    ctx.fillText(`${readTime} · Read the full guide`, padX, metaY);
+
+    ctx.fillStyle = '#b9d44a';
+    ctx.beginPath();
+    ctx.roundRect(padX, metaY + 42, 260, 56, 28);
+    ctx.fill();
+    ctx.fillStyle = '#14170a';
+    ctx.font = '700 26px Raleway, sans-serif';
+    ctx.fillText('nusatrails.id', padX + 46, metaY + 79);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Blob failed'))), 'image/jpeg', 0.92);
+    });
+
+    return new File([blob], `nusatrails-${slug}-story.jpg`, { type: 'image/jpeg' });
+  }
+
+  // Pre-build Story file in background so mobile share triggers within user gesture window
+  let cachedFilePromise: Promise<File> | null = null;
+  function getStoryFile(): Promise<File> {
+    if (!cachedFilePromise && igBtn) {
+      const title = igBtn.getAttribute('data-title') || document.title;
+      const category = igBtn.getAttribute('data-category') || 'Travel Guide';
+      const readTime = igBtn.getAttribute('data-read-time') || '7 min read';
+      const slug = igBtn.getAttribute('data-slug') || 'guide';
+      cachedFilePromise = buildStoryFile(title, category, readTime, slug);
+    }
+    return cachedFilePromise!;
+  }
+
+  window.addEventListener('load', () => {
+    getStoryFile().catch(() => {
+      cachedFilePromise = null;
+    });
+  });
+
+  igBtn?.addEventListener('click', async () => {
+    const url = igBtn.getAttribute('data-url') || window.location.href;
+    const slug = igBtn.getAttribute('data-slug') || 'guide';
+
+    // Copy article link in background so user can add a Link Sticker in IG Story
+    navigator.clipboard?.writeText(url).catch(() => {});
+
+    try {
+      const file = await getStoryFile();
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+
+      // Desktop fallback: download the 9:16 Story card image
+      const dlUrl = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = `nusatrails-${slug}-story.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(dlUrl);
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
+    }
+
+    igIcon?.classList.add('hidden');
+    igCheck?.classList.remove('hidden');
+    window.setTimeout(() => {
+      igIcon?.classList.remove('hidden');
+      igCheck?.classList.add('hidden');
+    }, 2000);
   });
 </script>
 
